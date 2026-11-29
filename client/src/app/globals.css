@@ -745,3 +745,85 @@ button.r:hover {
 .dd-menu li.sel small {
   color: var(--t);
 }
+
+/* admin relief center card */
+.c-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.c-free {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--t);
+}
+.c-free.full {
+  color: var(--amber);
+}
+
+.c-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.c-field {
+  min-width: 0;
+}
+.c-field .lbl {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m);
+}
+.c-field input {
+  width: 100%;
+  margin: 0;
+}
+.c-field .dd {
+  margin: 0;
+}
+
+.c-save {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.c-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.c-foot label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 160px;
+  font-size: 13px;
+}
+.c-foot label input {
+  width: auto;
+  margin: 0;
+  flex: none;
+}
+.c-foot button {
+  margin: 0;
+  flex: none;
+}
+
+/* small screens: Status gets its own full-width row */
+@media (max-width: 400px) {
+  .c-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .c-field.st {
+    grid-column: 1 / -1;
+  }
+}

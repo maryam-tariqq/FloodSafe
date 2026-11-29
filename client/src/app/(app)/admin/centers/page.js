@@ -58,17 +58,20 @@ function CenterRow({ c }) {
   return (
     <Card>
       <input value={nm} onChange={(e) => setNm(e.target.value)} />
-      <Badge s={c.status} />
-      <br />
-      <small className="m">
-        {c.available === 0
-          ? `FULL – 0 of ${c.capacity} spaces free`
-          : `${c.available} of ${c.capacity} spaces free`}{" "}
-        · Updated {fmt(c.updated_at)}
-      </small>
-      <div className="row">
-        <div>
-          <small className="m">Free</small>
+
+      <div className="c-meta">
+        <Badge s={c.status} />
+        <span className={"c-free" + (c.available === 0 ? " full" : "")}>
+          {c.available === 0
+            ? `FULL · 0 of ${c.capacity} free`
+            : `${c.available} of ${c.capacity} spaces free`}
+        </span>
+      </div>
+      <small className="m">Updated {fmt(c.updated_at)}</small>
+
+      <div className="c-fields">
+        <div className="c-field">
+          <span className="lbl">Free</span>
           <input
             type="number"
             min={0}
@@ -77,11 +80,10 @@ function CenterRow({ c }) {
             onChange={(e) => setAvail(e.target.value)}
             onKeyDown={noSign}
             onBlur={fix}
-            style={{ width: 70 }}
           />
         </div>
-        <div>
-          <small className="m">Capacity</small>
+        <div className="c-field">
+          <span className="lbl">Capacity</span>
           <input
             type="number"
             min={0}
@@ -89,11 +91,10 @@ function CenterRow({ c }) {
             onChange={(e) => setCapacity(e.target.value)}
             onKeyDown={noSign}
             onBlur={fix}
-            style={{ width: 70 }}
           />
         </div>
-        <div>
-          <small className="m">Status</small>
+        <div className="c-field st">
+          <span className="lbl">Status</span>
           <Select
             value={st}
             onChange={setSt}
@@ -101,20 +102,25 @@ function CenterRow({ c }) {
               { value: "OPEN", label: "OPEN" },
               { value: "CLOSED", label: "CLOSED" },
             ]}
-            style={{ width: 120 }}
           />
         </div>
-        <button onClick={save}>Save</button>
       </div>
-      <div className="row">
+
+      <button className="c-save" onClick={save}>
+        Save changes
+      </button>
+
+      <div className="c-foot">
         <label className="m">
           <input
             type="checkbox"
             checked={move}
             onChange={(e) => setMove(e.target.checked)}
-            style={{ width: "auto" }}
-          />{" "}
-          Move to the pin on the map{move && !pin ? " (tap the map first)" : ""}
+          />
+          <span>
+            Move to the pin on the map
+            {move && !pin ? " (tap the map first)" : ""}
+          </span>
         </label>
         <button className="r" onClick={del}>
           Delete
