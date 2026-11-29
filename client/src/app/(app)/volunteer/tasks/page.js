@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useApp } from "@/lib/AppContext";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/useLoad";
+import { useConfirm } from "@/components/Confirm";
 import { Badge, Card, Empty, Track } from "@/components/ui";
 
 export default function TasksPage() {
   const { safe, flyTo } = useApp();
+  const ask = useConfirm();
   const [t, load] = useLoad("/tasks/mine", 5000);
   const [show, setShow] = useState("active");
   const set = safe(async (id, status) => {
@@ -15,17 +17,38 @@ export default function TasksPage() {
     load();
   });
   const decline = safe(async (id) => {
-    if (!confirm("Decline this task? The authority will be able to reassign it.")) return;
+    if (
+      !(await ask({
+        title: "Decline this task?",
+        message: "The authority will be able to reassign it.",
+        confirm: "Decline",
+      }))
+    )
+      return;
     await api(`/tasks/${id}/decline`, { m: "POST" });
     load();
   });
-  const list = t && t.filter((x) => (show === "active" ? x.status !== "COMPLETED" : x.status === "COMPLETED"));
+  const list =
+    t &&
+    t.filter((x) =>
+      show === "active" ? x.status !== "COMPLETED" : x.status === "COMPLETED",
+    );
   return (
     <>
       <h3>My tasks</h3>
       <div className="row">
-        <button className={show === "active" ? "" : "g"} onClick={() => setShow("active")}>Active</button>
-        <button className={show === "done" ? "" : "g"} onClick={() => setShow("done")}>Completed</button>
+        <button
+          className={show === "active" ? "" : "g"}
+          onClick={() => setShow("active")}
+        >
+          Active
+        </button>
+        <button
+          className={show === "done" ? "" : "g"}
+          onClick={() => setShow("done")}
+        >
+          Completed
+        </button>
       </div>
       {list &&
         (list.length ? (

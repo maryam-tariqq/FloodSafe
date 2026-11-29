@@ -4,6 +4,7 @@ import { useApp } from "@/lib/AppContext";
 import { api } from "@/lib/api";
 import { fmt } from "@/lib/format";
 import { Badge, Card, Empty, PinInfo, Select } from "@/components/ui";
+import { useConfirm } from "@/components/Confirm";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 // stops typing - + e . in number boxes (so no negatives or decimals)
@@ -12,6 +13,7 @@ const noSign = (e) =>
 
 function CenterRow({ c }) {
   const { safe, loadMap, pin, setPin } = useApp();
+  const ask = useConfirm();
   const [nm, setNm] = useState(c.name);
   const [cap, setCap] = useState(c.capacity);
   const [av, setAv] = useState(c.available);
@@ -51,7 +53,14 @@ function CenterRow({ c }) {
     await loadMap();
   });
   const del = safe(async () => {
-    if (!confirm("Delete this relief center?")) return;
+    if (
+      !(await ask({
+        title: "Delete this relief center?",
+        message: "This can't be undone.",
+        confirm: "Delete",
+      }))
+    )
+      return;
     await api("/centers/" + c.id, { m: "DELETE" });
     await loadMap();
   });

@@ -869,3 +869,71 @@ button.r:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* confirm pop-up */
+.cf-back {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #0f2a3066;
+  animation: cf-fade 0.15s ease;
+}
+.cf-box {
+  width: 100%;
+  max-width: 380px;
+  background: var(--p);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 40px #0f2a3055;
+  animation: cf-pop 0.18s ease;
+}
+.cf-box h4 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--teal);
+}
+.cf-box p {
+  margin: 0 0 18px;
+  color: var(--m);
+  line-height: 1.45;
+}
+.cf-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.cf-actions button {
+  margin: 0;
+}
+@keyframes cf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* phones: full-width stacked buttons, main action on top */
+@media (max-width: 400px) {
+  .cf-actions {
+    flex-direction: column-reverse;
+  }
+  .cf-actions button {
+    width: 100%;
+  }
+}
