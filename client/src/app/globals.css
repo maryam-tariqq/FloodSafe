@@ -178,17 +178,20 @@ main {
   color: #fff;
   font-weight: 700;
 }
-#nav button.on::before {
-  content: "";
+.nav-dot {
   position: absolute;
-  left: -29px;
-  top: 50%;
+  left: 23px;
+  top: 0;
   width: 14px;
   height: 14px;
   margin-top: -7px;
   border-radius: 50%;
   background: var(--mint);
   border: 2px solid #fff;
+  z-index: 1;
+}
+.nav-dot.go {
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* working panel + map */
@@ -611,7 +614,7 @@ button.r:hover {
     overflow-x: auto;
   }
   #nav::before,
-  #nav button.on::before {
+  .nav-dot {
     display: none;
   }
   #nav a {
