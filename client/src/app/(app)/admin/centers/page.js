@@ -5,6 +5,11 @@ import { api } from "@/lib/api";
 import { fmt } from "@/lib/format";
 import { Badge, Card, Empty, PinInfo, Select } from "@/components/ui";
 
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// stops typing - + e . in number boxes (so no negatives or decimals)
+const noSign = (e) =>
+  ["-", "+", "e", "E", "."].includes(e.key) && e.preventDefault();
+
 function CenterRow({ c }) {
   const { safe, loadMap, pin, setPin } = useApp();
   const [nm, setNm] = useState(c.name);
@@ -12,6 +17,23 @@ function CenterRow({ c }) {
   const [av, setAv] = useState(c.available);
   const [st, setSt] = useState(c.status);
   const [move, setMove] = useState(false);
+
+  // free spaces can never go below 0 or above the capacity
+  const setAvail = (v) =>
+    setAv(v === "" ? "" : String(clamp(Math.floor(+v) || 0, 0, +cap || 0)));
+  // lowering the capacity also lowers free spaces if needed
+  const setCapacity = (v) => {
+    if (v === "") return setCap("");
+    const n = Math.max(0, Math.floor(+v) || 0);
+    setCap(String(n));
+    if (+av > n) setAv(String(n));
+  };
+  // empty boxes become 0 when you click away
+  const fix = () => {
+    if (av === "") setAv("0");
+    if (cap === "") setCap("0");
+  };
+
   const save = safe(async () => {
     if (!nm.trim()) throw Error("Center name is required");
     if (!(+cap >= 0) || !(+av >= 0))
@@ -38,32 +60,50 @@ function CenterRow({ c }) {
       <input value={nm} onChange={(e) => setNm(e.target.value)} />
       <Badge s={c.status} />
       <br />
-      <small className="m">Updated {fmt(c.updated_at)}</small>
+      <small className="m">
+        {c.available === 0
+          ? `FULL – 0 of ${c.capacity} spaces free`
+          : `${c.available} of ${c.capacity} spaces free`}{" "}
+        · Updated {fmt(c.updated_at)}
+      </small>
       <div className="row">
-        <input
-          type="number"
-          value={av}
-          onChange={(e) => setAv(e.target.value)}
-          style={{ width: 70 }}
-        />
-        <small className="m" style={{ alignSelf: "center" }}>
-          /
-        </small>
-        <input
-          type="number"
-          value={cap}
-          onChange={(e) => setCap(e.target.value)}
-          style={{ width: 70 }}
-        />
-        <Select
-          value={st}
-          onChange={setSt}
-          options={[
-            { value: "OPEN", label: "OPEN" },
-            { value: "CLOSED", label: "CLOSED" },
-          ]}
-          style={{ width: 120 }}
-        />
+        <div>
+          <small className="m">Free</small>
+          <input
+            type="number"
+            min={0}
+            max={+cap || 0}
+            value={av}
+            onChange={(e) => setAvail(e.target.value)}
+            onKeyDown={noSign}
+            onBlur={fix}
+            style={{ width: 70 }}
+          />
+        </div>
+        <div>
+          <small className="m">Capacity</small>
+          <input
+            type="number"
+            min={0}
+            value={cap}
+            onChange={(e) => setCapacity(e.target.value)}
+            onKeyDown={noSign}
+            onBlur={fix}
+            style={{ width: 70 }}
+          />
+        </div>
+        <div>
+          <small className="m">Status</small>
+          <Select
+            value={st}
+            onChange={setSt}
+            options={[
+              { value: "OPEN", label: "OPEN" },
+              { value: "CLOSED", label: "CLOSED" },
+            ]}
+            style={{ width: 120 }}
+          />
+        </div>
         <button onClick={save}>Save</button>
       </div>
       <div className="row">
@@ -117,16 +157,21 @@ export default function CentersPage() {
         <div className="row">
           <input
             type="number"
+            min={0}
             value={f.capacity}
             onChange={set("capacity")}
-            placeholder="Capacity"
+            onKeyDown={noSign}
+            placeholder="Total Capacity"
             style={{ width: "48%" }}
           />
           <input
             type="number"
+            min={0}
+            max={f.capacity || undefined}
             value={f.available}
             onChange={set("available")}
-            placeholder="Available"
+            onKeyDown={noSign}
+            placeholder="Free Spaces now"
             style={{ width: "48%" }}
           />
         </div>
