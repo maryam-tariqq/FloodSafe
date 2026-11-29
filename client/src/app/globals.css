@@ -836,3 +836,36 @@ button.r:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* admin: assign volunteer */
+.a-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 4px;
+}
+.a-field {
+  min-width: 0;
+}
+.a-field .lbl {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m);
+}
+.a-field .dd {
+  margin: 0;
+}
+.a-assign {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+}
+
+/* narrow screens: stack the two dropdowns */
+@media (max-width: 400px) {
+  .a-fields {
+    grid-template-columns: 1fr;
+  }
+}
