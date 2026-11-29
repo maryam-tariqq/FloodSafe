@@ -612,6 +612,7 @@ button.r:hover {
     padding: 8px;
     display: flex;
     overflow-x: auto;
+    scrollbar-width: none;
   }
   #nav::before,
   .nav-dot {
