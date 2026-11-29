@@ -444,6 +444,7 @@ button.r:hover {
   color: var(--m);
   position: relative;
 }
+
 .track div::before {
   content: "";
   display: block;
@@ -455,6 +456,7 @@ button.r:hover {
   margin: 0 auto 4px;
   position: relative;
   z-index: 1;
+  transition: background 0.3s ease;
 }
 .track div::after {
   content: "";
@@ -463,16 +465,22 @@ button.r:hover {
   left: 50%;
   width: 100%;
   height: 3px;
-  background: var(--bd);
+  background:
+    linear-gradient(var(--mint), var(--mint)) left / 0% 100% no-repeat,
+    var(--bd);
+  transition: background-size 0.45s ease;
 }
 .track div:last-child::after {
   display: none;
 }
 .track .ok::before {
   background: var(--mint);
+  transition-delay: 0.4s;
 }
-.track .ok::after {
-  background: var(--mint);
+.track .go::after {
+  background-size:
+    100% 100%,
+    auto;
 }
 
 /* toast + spinner */

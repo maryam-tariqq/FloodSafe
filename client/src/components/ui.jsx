@@ -41,7 +41,7 @@ export const Track = ({ s }) => {
   return (
     <div className="track">
       {["Assigned", "In progress", "Done"].map((l, k) => (
-        <div key={l} className={k <= i ? "ok" : ""}>
+        <div key={l} className={(k <= i ? "ok" : "") + (k < i ? " go" : "")}>
           {l}
         </div>
       ))}
