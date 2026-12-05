@@ -109,7 +109,7 @@ export default function MapView() {
         fillColor:
           c.status !== "OPEN"
             ? "#9AA9B2"
-            : c.available <= 0
+            : c.available >= c.capacity
               ? "#F39C12"
               : "#48C9B0",
       })
