@@ -73,7 +73,10 @@ export default function NearbyPage() {
         <Card key={c.id}>
           <div className="split">
             <div>
-              <b>{c.name}</b> <Badge s={c.status} />
+              <b style={c.status === "CLOSED" ? { color: "#d62828" } : undefined}>
+                {c.name}
+              </b>{" "}
+              <Badge s={c.status} />
               <br />
               {c.km.toFixed(1)} km ·{" "}
               {c.available > 0
