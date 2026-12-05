@@ -162,22 +162,23 @@ app.post(
     const [u] = await q("select * from users where contact=$1", [
       req.body.contact,
     ]);
-
     if (!u || !(await bcrypt.compare(req.body.password || "", u.password_hash)))
       throw Error("Wrong credentials");
-
-    if (req.body.role && u.role !== req.body.role)
+    // the role chosen on the login screen must match the account's real role
+    if (req.body.role && u.role !== req.body.role) {
+      const NAMES = {
+        resident: "user",
+        volunteer: "volunteer",
+        authority: "admin",
+      };
       throw Error(
-        "This is not a " +
-          ({ resident: "user", authority: "admin" }[u.role] || u.role) +
-          " account",
+        "This is not a " + (NAMES[req.body.role] || req.body.role) + " account",
       );
-
+    }
     setSession(res, u);
     res.json({ user: { id: u.id, name: u.name, role: u.role } });
   }),
 );
-
 app.post("/api/auth/logout", (req, res) => {
   res.clearCookie("token");
   res.json({ ok: 1 });
