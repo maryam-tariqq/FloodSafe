@@ -613,13 +613,14 @@ app.put(
   }),
 );
 
+
 // ---- volunteers
 app.get(
   "/api/volunteers",
   auth("authority"),
   wrap(async (req, res) =>
     res.json(
-      await q(`select id,name from users where role='volunteer' order by name`),
+      await q(`select id,name,skills from users where role='volunteer' order by name`),
     ),
   ),
 );
