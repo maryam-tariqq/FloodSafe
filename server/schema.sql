@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE TABLE users(id serial PRIMARY KEY,name text NOT NULL,contact text UNIQUE NOT NULL,password_hash text NOT NULL,
-  role text NOT NULL CHECK(role IN('resident','authority','volunteer')),created_at timestamptz DEFAULT now());
+  role text NOT NULL CHECK(role IN('resident','authority','volunteer')),skills text[] NOT NULL DEFAULT '{}',created_at timestamptz DEFAULT now());
 CREATE TABLE reports(id serial PRIMARY KEY,user_id int REFERENCES users,description text NOT NULL,photo text,
   geom geometry(Point,4326) NOT NULL,status text DEFAULT 'PENDING' CHECK(status IN('PENDING','VERIFIED','REJECTED','ARCHIVED')),
   created_at timestamptz DEFAULT now(),decided_at timestamptz);

@@ -42,8 +42,9 @@ export const TABS = {
     ["/admin/requests", "Requests"],
     ["/tips", "Tips"],
   ],
-  volunteer: [
+    volunteer: [
     ["/volunteer/tasks", "My tasks"],
+    ["/volunteer/skills", "Skills"],
     ["/map", "Map"],
     ["/tips", "Tips"],
   ],
