@@ -10,11 +10,9 @@ const express = require("express"),
   path = require("path");
 
 const db = new Pool({
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  database: process.env.DB_NAME,
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+  max: 5,
 });
 
 // random on every start unless JWT_SECRET is set: restarting then invalidates every existing login
@@ -340,8 +338,7 @@ app.put(
     const { name, severity, geometry } = req.body;
 
     if (!name?.trim()) throw Error("Zone name required");
-    if (geometry && geometry.type != "Polygon")
-      throw Error("Bad zone shape");
+    if (geometry && geometry.type != "Polygon") throw Error("Bad zone shape");
 
     const r = await q(
       `update flood_zones set name=$1,severity=$2${geometry ? ",geom=ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON($4),4326))" : ""} where id=$3 returning id`,
@@ -371,8 +368,7 @@ app.post(
   wrap(async (req, res) => {
     const { name, lat, lng, capacity, available, status } = req.body;
 
-    if (!name || !okLL(lat, lng))
-      throw Error("Name and location required");
+    if (!name || !okLL(lat, lng)) throw Error("Name and location required");
 
     if (!(+capacity >= 0) || !(+available >= 0) || +available > +capacity)
       throw Error("Available spaces can't be more than capacity");
@@ -614,14 +610,15 @@ app.put(
   }),
 );
 
-
 // ---- volunteers
 app.get(
   "/api/volunteers",
   auth("authority"),
   wrap(async (req, res) =>
     res.json(
-      await q(`select id,name,skills from users where role='volunteer' order by name`),
+      await q(
+        `select id,name,skills from users where role='volunteer' order by name`,
+      ),
     ),
   ),
 );
@@ -778,3 +775,5 @@ app.get(
   console.error("Startup failed (is schema.sql loaded?):", e.message);
   process.exit(1);
 });
+
+module.exports = db;
