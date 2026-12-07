@@ -222,7 +222,7 @@ app.get(
     from relief_centers
     where ST_DWithin(geom::geography,ST_SetSRID(ST_MakePoint($1,$2),4326)::geography,$3)
     order by (status='OPEN' and available>0) desc, geom<->ST_SetSRID(ST_MakePoint($1,$2),4326) limit 5`,
-        [+lng, +lat, 50000],
+        [+lng, +lat, 5000],
       ),
     );
   }),
