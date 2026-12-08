@@ -14,7 +14,6 @@ const db = new Pool({
   ssl: { rejectUnauthorized: false },
   max: 5,
 });
-
 // random on every start unless JWT_SECRET is set: restarting then invalidates every existing login
 // a fresh random part is added on every start, so restarting the server always invalidates every existing login
 const SECRET =

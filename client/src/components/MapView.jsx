@@ -21,6 +21,21 @@ const floodPin = (L, color) =>
     popupAnchor: [0, -50],
   });
 
+// Relief-center pin: same teardrop shape as the flood pin, status colour kept,
+// with a white badge carrying "RC" so it reads as a relief center at a glance
+const reliefPin = (L, color) =>
+  L.divIcon({
+    className: "flood-pin",
+    html: `<svg width="44" height="54" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 52C22 52 3 34 3 21a19 19 0 0 1 38 0C41 34 22 52 22 52Z" fill="${color}" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="22" cy="21" r="13" fill="#fff"/>
+      <text x="22" y="26" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800" fill="#1A535C">RC</text>
+    </svg>`,
+    iconSize: [44, 54],
+    iconAnchor: [22, 52],
+    popupAnchor: [0, -50],
+  });
+
 export default function MapView() {
   const { MD, pin, setPin, mode, zpts, setZpts, mapRef } = useApp();
   const el = useRef(null);
@@ -101,17 +116,15 @@ export default function MapView() {
         .addTo(g),
     );
     MD.centers.forEach((c) =>
-      L.circleMarker([c.g.coordinates[1], c.g.coordinates[0]], {
-        radius: 10,
-        color: "#fff",
-        weight: 2,
-        fillOpacity: 0.95,
-        fillColor:
+      L.marker([c.g.coordinates[1], c.g.coordinates[0]], {
+        icon: reliefPin(
+          L,
           c.status !== "OPEN"
             ? "#9AA9B2"
             : c.available >= c.capacity
               ? "#F39C12"
               : "#48C9B0",
+        ),
       })
         .bindPopup(
           `<b>${esc(c.name)}</b><br>${esc(c.status)} · ${c.available}/${c.capacity} spaces<br><small>Updated ${fmt(c.updated_at)}</small>`,
