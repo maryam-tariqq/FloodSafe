@@ -29,7 +29,6 @@ export default function PendingPage() {
         <Card key={x.id}>
           <b>{x.name}</b> <small className="m">{fmt(x.created_at)}</small>
           <p>{x.description}</p>
-          {x.photo && <img src={"/uploads/" + x.photo} alt="" />}
           <div className="row">
             <button className="g" onClick={() => flyTo(x.lat, x.lng)}>Locate</button>
             {(tab === "PENDING" || tab === "REJECTED") && <button onClick={() => decide(x.id, "VERIFIED")}>Verify</button>}

@@ -111,7 +111,7 @@ export default function MapView() {
         icon: floodPin(L, "#0073CF"),
       })
         .bindPopup(
-          `<b>Verified flood report</b><br>${esc(r.description)}${r.photo ? `<br><img width=160 src="/uploads/${esc(r.photo)}">` : ""}<br>${fmt(r.created_at)}`,
+          `<b>Verified flood report</b><br>${esc(r.description)}<br>${fmt(r.created_at)}`,
         )
         .addTo(g),
     );
