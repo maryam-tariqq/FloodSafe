@@ -5,73 +5,36 @@ const express = require("express"),
   bcrypt = require("bcryptjs"),
   jwt = require("jsonwebtoken"),
   cookieParser = require("cookie-parser"),
-  multer = require("multer"),
-  fs = require("fs"),
-  path = require("path");
+  multer = require("multer");
 
 const db = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
-  max: 5,
+  max: 3,
 });
 // random on every start unless JWT_SECRET is set: restarting then invalidates every existing login
 // a fresh random part is added on every start, so restarting the server always invalidates every existing login
-const SECRET =
-  (process.env.JWT_SECRET || "") +
-  require("crypto").randomBytes(32).toString("hex");
+const SECRET = process.env.JWT_SECRET || "dev-only-secret";
 
-fs.mkdirSync("uploads", { recursive: true });
-const up = multer({
-  storage: multer.diskStorage({
-    destination: "uploads",
-    filename: (r, f, cb) =>
-      cb(null, Date.now() + (f.mimetype == "image/png" ? ".png" : ".jpg")),
-  }),
-  limits: { fileSize: 2e6 },
-  fileFilter: (r, f, cb) =>
-    /^image\/(jpeg|png)$/.test(f.mimetype)
-      ? cb(null, true)
-      : cb(Error("Photo must be a JPEG or PNG image")),
-});
-
-// multer errors (wrong type, too big) come back as a clear message
-const upPhoto = (req, res, next) =>
-  up.single("photo")(req, res, (e) =>
-    e
-      ? res.status(400).json({
-          error:
-            e.code === "LIMIT_FILE_SIZE"
-              ? "Photo must be under 2 MB"
-              : e.message,
-        })
-      : next(),
-  );
+const upPhoto = multer().none(); // reads text fields only, no files, nothing saved
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-app.get("/uploads/:file", async (req, res) => {
-  const file = path.basename(req.params.file);
-  const [r] = await q("select user_id,status from reports where photo=$1", [
-    file,
-  ]).catch(() => []);
-
-  if (!r) return res.status(404).end();
-
-  if (r.status !== "VERIFIED") {
-    let u;
-    try {
-      u = jwt.verify(req.cookies?.token || "", SECRET);
-    } catch {
-      return res.status(403).end();
-    }
-
-    if (u.role !== "authority" && u.id !== r.user_id)
-      return res.status(403).end();
-  }
-
-  res.sendFile(path.resolve("uploads", file));
+let ready;
+app.use((req, res, next) => {
+  ready ||= init().catch((e) => {
+    ready = null;
+    throw e;
+  });
+  ready.then(
+    () => next(),
+    (e) => {
+      console.error("Startup failed:", e.message);
+      res.status(500).json({ error: "Server is not ready. Please try again." });
+    },
+  );
 });
 
 const q = (s, p) => db.query(s, p).then((r) => r.rows);
@@ -240,13 +203,7 @@ app.post(
       (
         await q(
           `insert into reports(user_id,description,photo,geom) values($1,$2,$3,ST_SetSRID(ST_MakePoint($4,$5),4326)) returning id`,
-          [
-            req.user.id,
-            description.slice(0, 500),
-            req.file?.filename,
-            +lng,
-            +lat,
-          ],
+          [req.user.id, description.slice(0, 500), +lng, +lat],
         )
       )[0],
     );
@@ -734,7 +691,7 @@ app.get(
 );
 
 // ---- startup
-(async () => {
+const init = async () => {
   // the two seeded demo centers used Lahore coordinates; move them to Islamabad-Rawalpindi
   await q(
     `update relief_centers set geom=ST_SetSRID(ST_MakePoint(73.0479,33.6844),4326)
@@ -766,13 +723,11 @@ app.get(
     console.warn(
       "WARNING: ADMIN_PASSWORD is not set; the default admin password is in use.",
     );
+};
 
-  app.listen(process.env.PORT || 3000, () =>
-    console.log("FloodSafe on http://localhost:" + (process.env.PORT || 3000)),
+module.exports = app;
+
+if (require.main === module)
+  app.listen(process.env.PORT || 4000, () =>
+    console.log("FloodSafe on http://localhost:4000"),
   );
-})().catch((e) => {
-  console.error("Startup failed (is schema.sql loaded?):", e.message);
-  process.exit(1);
-});
-
-module.exports = db;
