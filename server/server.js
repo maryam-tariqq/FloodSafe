@@ -202,7 +202,7 @@ app.post(
     res.json(
       (
         await q(
-          `insert into reports(user_id,description,photo,geom) values($1,$2,$3,ST_SetSRID(ST_MakePoint($4,$5),4326)) returning id`,
+          `insert into reports(user_id,description,geom) values($1,$2,ST_SetSRID(ST_MakePoint($3,$4),4326)) returning id`,
           [req.user.id, description.slice(0, 500), +lng, +lat],
         )
       )[0],
