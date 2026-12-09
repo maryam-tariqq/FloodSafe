@@ -1,5 +1,7 @@
 # FloodSafe🌊
 
+Live deployed on:https://flood-safe-2fxu.vercel.app/login
+
 An emergency response system for floods. Residents report floods and ask for help, volunteers carry out rescue and relief tasks, and the authority (admin) verifies reports, defines flood zones, manages relief centers and assigns volunteers. Everything is shown on a live map.
 
 Built for Web Engineering (CS-344).
