@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { PinInfo } from "@/components/ui";
 
 export default function ReportPage() {
-  const { msg, pin, safe } = useApp();
+  const { msg, pin, setPin, loadMine, safe } = useApp();
   const router = useRouter();
   const [d, setD] = useState("");
   const send = safe(async () => {
@@ -16,6 +16,8 @@ export default function ReportPage() {
     fd.append("lng", pin.lng);
     fd.append("description", d);
     await api("/reports", { m: "POST", fd });
+    setPin(null); // the red draft pin turns into the flood-report pin
+    await loadMine();
     msg("Report sent – awaiting verification");
     router.push("/my-reports");
   });

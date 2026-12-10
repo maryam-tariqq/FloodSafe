@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { PinInfo, Select } from "@/components/ui";
 
 export default function AssistPage() {
-  const { msg, pin, safe, MD } = useApp();
+  const { msg, pin, setPin, loadMine, safe, MD } = useApp();
   const router = useRouter();
   const [f, setF] = useState({ center: "", people: 1, need: "" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -43,6 +43,8 @@ export default function AssistPage() {
         lng: pin.lng,
       },
     });
+    setPin(null); // the red draft pin turns into the assistance pin
+    await loadMine();
     msg("Request sent");
     router.push("/my-requests");
   });

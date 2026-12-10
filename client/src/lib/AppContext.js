@@ -20,6 +20,8 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState("");
   const [MD, setMD] = useState({ zones: [], reports: [], centers: [] });
   const [pin, setPin] = useState(null);
+  // the resident's own submitted items, so they stay on the map after submitting
+  const [mine, setMine] = useState({ reports: [], requests: [] });
   const [mode, setMode] = useState(null); // "zone" while drawing
   const [zpts, setZpts] = useState([]);
   const mapRef = useRef(null);
@@ -74,6 +76,31 @@ export function AppProvider({ children }) {
     return () => clearInterval(t);
   }, [loadMap]);
 
+  const loadMine = useCallback(
+    () =>
+      Promise.all([api("/reports/mine"), api("/requests/mine")])
+        .then(([reports, requests]) =>
+          setMine((prev) =>
+            JSON.stringify(prev) === JSON.stringify({ reports, requests })
+              ? prev
+              : { reports, requests },
+          ),
+        )
+        .catch(() => {}),
+    [],
+  );
+
+  // only residents have their own reports/requests; refresh every 5 seconds
+  useEffect(() => {
+    if (user?.role !== "resident") {
+      setMine({ reports: [], requests: [] });
+      return;
+    }
+    loadMine();
+    const t = setInterval(loadMine, 5000);
+    return () => clearInterval(t);
+  }, [user, loadMine]);
+
   // leaving a page cancels zone drawing
   useEffect(() => {
     setMode(null);
@@ -92,6 +119,8 @@ export function AppProvider({ children }) {
         safe,
         MD,
         loadMap,
+        mine,
+        loadMine,
         pin,
         setPin,
         mode,

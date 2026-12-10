@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import "leaflet/dist/leaflet.css";
 import { useApp } from "@/lib/AppContext";
 import { esc, fmt } from "@/lib/format";
@@ -9,35 +10,51 @@ const SEV = { High: "#F39C12", Medium: "#0073CF", Low: "#7FB8E3" }; // FloodSafe
 const FLOOD_PATH =
   "M18.67 19c-1.95 0-2.09 1-3.33 1-1.19 0-1.42-1-3.33-1-1.95 0-2.1 1-3.34 1-1.24 0-1.38-1-3.33-1-1.54 0-1.96.62-2.67.88-.4.15-.67.52-.67.95 0 .71.72 1.19 1.38.94.77-.29 1.11-.77 1.96-.77 1.24 0 1.38 1 3.33 1 1.95 0 2.1-1 3.34-1 1.22 0 1.4 1 3.33 1 1.93 0 2.1-1 3.33-1 .84 0 1.18.47 1.95.77.66.26 1.38-.23 1.38-.94v-.01c0-.42-.27-.8-.67-.94-.71-.26-1.12-.88-2.66-.88zm-9.99-1.5c1.95 0 2.09-1 3.33-1 1.19 0 1.42 1 3.33 1 1.95 0 2.09-1 3.33-1 .82 0 1.17.46 1.93.76.66.26 1.38-.23 1.38-.94 0-.42-.26-.79-.65-.94-.29-.11-.54-.27-.83-.43l-2.02-7.53 1.17.47c.51.21 1.09-.04 1.29-.55.21-.51-.05-1.1-.57-1.29l-9.24-3.54c-.81-.31-1.72-.06-2.27.61l-6.23 7.7c-.35.43-.28 1.06.16 1.4.43.34 1.06.26 1.39-.17l.78-1 .93 3.48c-.18-.02-.35-.05-.56-.05-1.54 0-1.95.62-2.66.88-.4.17-.67.55-.67.97 0 .7.69 1.19 1.35.95.8-.29 1.18-.78 2-.78 1.19 0 1.42 1 3.33 1zm5.36-7.32 1.42 5.31c-1.34.09-1.47-.99-3.47-.99-.36 0-.65.04-.91.1l-.91-3.39 3.87-1.03z";
 
-const floodPin = (L, color) =>
+// Pin colours: red = draft (not submitted yet), blue = flood report,
+// dark slate = assistance request, status colours = relief center
+const DRAFT = "#E63946";
+const HELP = "#2C3E50";
+
+// shared teardrop; `inner` is the white glyph drawn inside it
+const pinIcon = (L, color, inner, opacity = 1) =>
   L.divIcon({
     className: "flood-pin",
-    html: `<svg width="44" height="54" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">
+    html: `<svg width="44" height="54" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg" style="opacity:${opacity}">
       <path d="M22 52C22 52 3 34 3 21a19 19 0 0 1 38 0C41 34 22 52 22 52Z" fill="${color}" stroke="#fff" stroke-width="2.5"/>
-      <g transform="translate(10 9)"><path d="${FLOOD_PATH}" fill="#fff"/></g>
+      ${inner}
     </svg>`,
     iconSize: [44, 54],
     iconAnchor: [22, 52],
     popupAnchor: [0, -50],
   });
 
-// Relief-center pin: same teardrop shape as the flood pin, status colour kept,
-// with a white badge carrying "RC" so it reads as a relief center at a glance
-const reliefPin = (L, color) =>
-  L.divIcon({
-    className: "flood-pin",
-    html: `<svg width="44" height="54" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22 52C22 52 3 34 3 21a19 19 0 0 1 38 0C41 34 22 52 22 52Z" fill="${color}" stroke="#fff" stroke-width="2.5"/>
-      <circle cx="22" cy="21" r="13" fill="#fff"/>
-      <text x="22" y="26" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800" fill="#1A535C">RC</text>
-    </svg>`,
-    iconSize: [44, 54],
-    iconAnchor: [22, 52],
-    popupAnchor: [0, -50],
-  });
+const badge = (text, size, fill) => `<circle cx="22" cy="21" r="13" fill="#fff"/>
+  <text x="22" y="${21 + size * 0.36}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="${size}" font-weight="800" fill="${fill}">${text}</text>`;
+
+const GLYPH = {
+  flood: `<g transform="translate(10 9)"><path d="${FLOOD_PATH}" fill="#fff"/></g>`, // flood report
+  sos: badge("SOS", 10, HELP), // assistance request
+  rc: badge("RC", 14, "#1A535C"), // relief center
+  dot: `<circle cx="22" cy="21" r="6" fill="#fff"/>`, // plain location pin
+};
+
+const floodPin = (L, color, opacity) => pinIcon(L, color, GLYPH.flood, opacity);
+const helpPin = (L) => pinIcon(L, HELP, GLYPH.sos);
+const reliefPin = (L, color) => pinIcon(L, color, GLYPH.rc);
+
+// which glyph the red draft pin carries, depending on the page it is placed from
+const draftGlyph = (path) =>
+  path === "/report"
+    ? GLYPH.flood
+    : path === "/assist"
+      ? GLYPH.sos
+      : path === "/admin/centers"
+        ? GLYPH.rc
+        : GLYPH.dot;
 
 export default function MapView() {
-  const { MD, pin, setPin, mode, zpts, setZpts, mapRef } = useApp();
+  const { MD, mine, pin, setPin, mode, zpts, setZpts, mapRef } = useApp();
+  const path = usePathname();
   const el = useRef(null);
   const Lr = useRef(null),
     layers = useRef(null),
@@ -115,6 +132,25 @@ export default function MapView() {
         )
         .addTo(g),
     );
+    // the resident's own submissions stay on the map after sending
+    (mine?.reports || [])
+      .filter((r) => r.status === "PENDING" && r.lat != null)
+      .forEach((r) =>
+        L.marker([r.lat, r.lng], { icon: floodPin(L, "#0073CF", 0.6) })
+          .bindPopup(
+            `<b>Your flood report</b><br>Awaiting verification<br>${esc(r.description)}<br>${fmt(r.created_at)}`,
+          )
+          .addTo(g),
+      );
+    (mine?.requests || [])
+      .filter((r) => r.status !== "RESOLVED" && r.lat != null)
+      .forEach((r) =>
+        L.marker([r.lat, r.lng], { icon: helpPin(L) })
+          .bindPopup(
+            `<b>Your assistance request</b><br>${esc(r.status.replace("_", " ").toLowerCase())} · ${r.people} people<br>${esc(r.need)}<br>${fmt(r.created_at)}`,
+          )
+          .addTo(g),
+      );
     MD.centers.forEach((c) =>
       L.marker([c.g.coordinates[1], c.g.coordinates[0]], {
         icon: reliefPin(
@@ -131,18 +167,21 @@ export default function MapView() {
         )
         .addTo(g),
     );
-  }, [ready, MD]);
+  }, [ready, MD, mine]);
 
-  // dropped pin (explicit icon URLs: Leaflet's default icon paths break under bundlers)
+  // draft pin: red until the report / request is submitted
   useEffect(() => {
     if (!ready) return;
     pinM.current?.remove();
     pinM.current = null;
     if (pin)
       pinM.current = Lr.current
-        .marker(pin, { icon: floodPin(Lr.current, "#F39C12") })
+        .marker(pin, {
+          icon: pinIcon(Lr.current, DRAFT, draftGlyph(path)),
+          zIndexOffset: 1000, // draft pin always on top
+        })
         .addTo(mapRef.current);
-  }, [ready, pin]);
+  }, [ready, pin, path]);
 
   // flood zone being drawn
   useEffect(() => {

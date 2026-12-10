@@ -216,7 +216,7 @@ app.get(
   wrap(async (req, res) =>
     res.json(
       await q(
-        "select id,description,status,created_at from reports where user_id=$1 order by id desc",
+        `select id,description,status,created_at,${LL} from reports where user_id=$1 order by id desc`,
         [req.user.id],
       ),
     ),
@@ -443,7 +443,7 @@ app.get(
   wrap(async (req, res) =>
     res.json(
       await q(
-        `select r.id,r.people,r.need,r.status,r.created_at,c.name center from requests r left join relief_centers c on c.id=r.center_id where r.user_id=$1 order by r.id desc`,
+        `select r.id,r.people,r.need,r.status,r.created_at,c.name center,ST_Y(r.geom) lat,ST_X(r.geom) lng from requests r left join relief_centers c on c.id=r.center_id where r.user_id=$1 order by r.id desc`,
         [req.user.id],
       ),
     ),
