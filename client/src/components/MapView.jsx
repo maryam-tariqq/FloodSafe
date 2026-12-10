@@ -42,15 +42,11 @@ const floodPin = (L, color, opacity) => pinIcon(L, color, GLYPH.flood, opacity);
 const helpPin = (L) => pinIcon(L, HELP, GLYPH.sos);
 const reliefPin = (L, color) => pinIcon(L, color, GLYPH.rc);
 
-// which glyph the red draft pin carries, depending on the page it is placed from
-const draftGlyph = (path) =>
-  path === "/report"
-    ? GLYPH.flood
-    : path === "/assist"
-      ? GLYPH.sos
-      : path === "/admin/centers"
-        ? GLYPH.rc
-        : GLYPH.dot;
+// draft pin: plain red pin, no symbol
+const draftPin = (L) => pinIcon(L, DRAFT, "");
+
+// pages where a pin is placed: flood zones must not swallow those clicks
+const PLACING = ["/report", "/assist"];
 
 export default function MapView() {
   const { MD, mine, pin, setPin, mode, zpts, setZpts, mapRef } = useApp();
@@ -114,6 +110,8 @@ export default function MapView() {
     g.clearLayers();
     MD.zones.forEach((z) =>
       L.geoJSON(z.g, {
+        interactive: !PLACING.includes(path),
+        bubblingMouseEvents: true,
         style: {
           color: SEV[z.severity] || "#0073CF",
           fillOpacity: 0.3,
@@ -167,7 +165,7 @@ export default function MapView() {
         )
         .addTo(g),
     );
-  }, [ready, MD, mine]);
+  }, [ready, MD, mine, path]);
 
   // draft pin: red until the report / request is submitted
   useEffect(() => {
@@ -177,7 +175,7 @@ export default function MapView() {
     if (pin)
       pinM.current = Lr.current
         .marker(pin, {
-          icon: pinIcon(Lr.current, DRAFT, draftGlyph(path)),
+          icon: draftPin(Lr.current),
           zIndexOffset: 1000, // draft pin always on top
         })
         .addTo(mapRef.current);
