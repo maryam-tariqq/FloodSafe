@@ -20,6 +20,7 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState("");
   const [MD, setMD] = useState({ zones: [], reports: [], centers: [] });
   const [pin, setPin] = useState(null);
+  const [locate, setLocate] = useState(null); // report highlighted by the admin's Locate button
   // the resident's own submitted items, so they stay on the map after submitting
   const [mine, setMine] = useState({ reports: [], requests: [] });
   const [mode, setMode] = useState(null); // "zone" while drawing
@@ -119,6 +120,8 @@ export function AppProvider({ children }) {
         safe,
         MD,
         loadMap,
+        locate,
+        setLocate,
         mine,
         loadMine,
         pin,

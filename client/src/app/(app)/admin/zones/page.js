@@ -34,9 +34,15 @@ export default function ZonesPage() {
   const [editId, setEditId] = useState(null); // zone being edited, null = adding a new one
   const [orig, setOrig] = useState(null); // the edited zone's current center and radius
 
-  // start with no pin, and clear the preview when leaving the page
+  // start with no pin (or with the accepted report's location when sent here from Pending reports),
+  // and clear the preview when leaving the page
   useEffect(() => {
-    setPin(null);
+    const q = new URLSearchParams(window.location.search);
+    const lat = parseFloat(q.get("lat")), lng = parseFloat(q.get("lng"));
+    if (!isNaN(lat) && !isNaN(lng)) {
+      setPin({ lat, lng });
+      flyTo(lat, lng);
+    } else setPin(null);
     return () => setZpts([]);
   }, []);
 
@@ -113,7 +119,7 @@ export default function ZonesPage() {
       <p className="m">
         {editId
           ? "Change the name or severity. To move the zone tap a new center on the map; to resize it change the radius."
-          : "Tap the map to set the center, then choose the radius."}
+          : "The center is set from the pin (tap the map to move it). Fill in the name, severity and radius, then save."}
       </p>
       <input
         type="number"

@@ -49,12 +49,13 @@ const draftPin = (L) => pinIcon(L, DRAFT, "");
 const PLACING = ["/report", "/assist"];
 
 export default function MapView() {
-  const { MD, mine, pin, setPin, mode, zpts, setZpts, mapRef } = useApp();
+  const { MD, mine, locate, pin, setPin, mode, zpts, setZpts, mapRef } = useApp();
   const path = usePathname();
   const el = useRef(null);
   const Lr = useRef(null),
     layers = useRef(null),
     pinM = useRef(null),
+    locM = useRef(null),
     zl = useRef(null);
 
   const modeRef = useRef(mode);
@@ -166,6 +167,23 @@ export default function MapView() {
         .addTo(g),
     );
   }, [ready, MD, mine, path]);
+
+  // report located by the admin: its own pin, opened with the report text
+  useEffect(() => {
+    if (!ready) return;
+    locM.current?.remove();
+    locM.current = null;
+    if (locate) {
+      locM.current = Lr.current
+        .marker([locate.lat, locate.lng], {
+          icon: floodPin(Lr.current, "#0073CF", 1),
+          zIndexOffset: 900,
+        })
+        .addTo(mapRef.current)
+        .bindPopup(`<b>${esc(locate.name || "Flood report")}</b><br>${esc(locate.description || "")}`);
+      locM.current.openPopup();
+    }
+  }, [ready, locate]);
 
   // draft pin: red until the report / request is submitted
   useEffect(() => {
